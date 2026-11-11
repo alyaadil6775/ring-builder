@@ -5,6 +5,7 @@ import {stones,metals,quote} from './catalog';
 import './style.css';
 import {VariationGallery} from './VariationGallery';
 import {RingBuilder} from './RingBuilder';
+import {QualityStudio} from './QualityStudio';
 function App(){
  const [config,setConfig]=useState({band:'Plain',setting:'4 prong',metal:'Yellow gold',stone:stones[0]});
  const update=(key,value)=>setConfig(c=>({...c,[key]:value}));
@@ -15,7 +16,7 @@ function App(){
 const root=createRoot(document.getElementById('root'));
 function renderPage(){
  const references=location.hash==='#/references'||location.pathname.replace(/\/$/,'').endsWith('/references');
- root.render(references?<main><VariationGallery/></main>:<RingBuilder/>);
+ root.render(location.hash==='#/quality'?<QualityStudio/>:references?<main><VariationGallery/></main>:<RingBuilder/>);
 }
 window.addEventListener('hashchange',renderPage);
 renderPage();

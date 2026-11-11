@@ -11,3 +11,11 @@ export function radialPoint(point,radiusDelta=0,thickness=1){
  const r=Math.hypot(point.x,point.y);if(!r)return point;
  const next=9.15+(r-9.15)*thickness+radiusDelta;point.x*=next/r;point.y*=next/r;return point;
 }
+
+// Convert legacy circumference drafts to the closest supported US quarter size.
+export function withUSRingSize(config){
+ if(config.ringSystem!=='Circumference')return config;
+ const diameter=ringDimensions(config).innerDiameterMm;
+ const index=diameters.reduce((best,value,i)=>Math.abs(value-diameter)<Math.abs(diameters[best]-diameter)?i:best,0);
+ return {...config,ringSystem:'US',ringSize:3+index/4};
+}
