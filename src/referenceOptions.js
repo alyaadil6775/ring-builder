@@ -1,3 +1,4 @@
+import {adjustableSettings} from './settingDefinitions.js';
 // Library-only designs retain their representative model geometry.
 export const referenceOptions=[
   {
@@ -113,4 +114,4 @@ export const referenceOptions=[
 ];
 export const settingStyles=["4 prong","6 prong","Bezel","Eight prong","Claw prong","Double claw","Rounded prong","V-prong","Partial bezel","Basket","Cathedral","Peg head","Trellis","Tension-style","Flush"];
 export const primaryChoices={band:['Rounded','Flat','Tapered','Split shank'],accents:['None','Pave','Channel','Bezel accents'],layout:['Solitaire','Three-stone','Halo'],setting:['4 prong','6 prong','Bezel']};
-export function referenceModel(config){return referenceOptions.find(r=>r.key==='layout'&&r.value===config.layout)??referenceOptions.find(r=>r.key==='setting'&&r.value===config.setting);}
+export function referenceModel(config){return referenceOptions.find(r=>r.key==='layout'&&r.value===config.layout)??(!adjustableSettings.includes(config.setting)?referenceOptions.find(r=>r.key==='setting'&&r.value===config.setting):undefined);}

@@ -11,8 +11,8 @@ test('assembly begins empty and only adds selected components',()=>{
  assert.deepEqual(assemblyParts({...config,band:null}),[]);
  assert.deepEqual(assemblyParts(config).map(p=>p.id),['band']);
  assert.deepEqual(assemblyParts({...config,accents:'None',layout:'Solitaire'}).map(p=>p.id),['band']);
- assert.deepEqual(assemblyParts({...config,setting:'4 prong'}).map(p=>p.id),['band','setting']);
- assert.deepEqual(assemblyParts({...config,setting:'4 prong',showStone:true}).map(p=>p.id),['band','setting','stone']);
+ assert.deepEqual(assemblyParts({...config,setting:'4 prong'}).map(p=>p.id),['band','connection','setting']);
+ assert.deepEqual(assemblyParts({...config,setting:'4 prong',showStone:true}).map(p=>p.id),['band','connection','setting','stone']);
 });
 test('every supported accent/profile pair has a recessed metal-only band',()=>{
  for(const band of accentCompatibleBands)for(const accents of accentStyles.filter(a=>a!=='None')){

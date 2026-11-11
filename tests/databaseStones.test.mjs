@@ -16,7 +16,7 @@ test('database selection restores identity and renders procedural geometry for e
  const seen=new Set();
  for(const s of databaseStones){const c=config(s);if(validateDesign(c).length||seen.has(s.shape))continue;seen.add(s.shape);
   assert.equal(restoreDesign(serializeDesign(c)).stone.sourceId,s.sourceId);
-  const part=assemblyParts(c).find(p=>p.id==='stone');assert.equal(part.procedural,'stone');assert.equal(part.heightOffset,0);
+  const parts=assemblyParts(c),part=parts.find(p=>p.id==='stone');assert.equal(part.procedural,'stone');assert.equal(part.girdle,parts.find(p=>p.id==='setting').plan.girdle);
   const mesh=createStone(s,part.girdle);assert.ok([...mesh.geometry.attributes.position.array].every(Number.isFinite));mesh.geometry.dispose();mesh.material.dispose();
   assert.equal(centerStonePrice(c),null,'unspecified currency must not become a USD estimate');
  }

@@ -36,6 +36,7 @@ export function validateDesign(c){
  if(c.sideStoneShape!=null&&!sideStoneShapes.includes(c.sideStoneShape))errors.push('Unknown side stone shape.');
  if(c.layout&&!layoutStyles.includes(c.layout))errors.push('Unknown layout.');
  if(c.setting&&!settingStyles.includes(c.setting))errors.push('Unknown center holder.');
+ if(['Flush','Tension-style'].includes(c.setting)&&c.layout&&c.layout!=='Solitaire')errors.push('This fixed reference supports only its original solitaire layout.');
  if(![0,90].includes(Number(c.orientationDeg??0)))errors.push('Choose north/south or east/west orientation.');
  if(!Number.isFinite(c.widthMm)||c.widthMm<1.5||c.widthMm>5)errors.push('Band width must be 1.5–5 mm.');
  if(!Number.isFinite(c.thicknessMm)||c.thicknessMm<1||c.thicknessMm>2)errors.push('Band thickness must be 1–2 mm.');
@@ -54,6 +55,7 @@ export function validateDesign(c){
 }
 export function fitSelection(c){
  const next={...c};
+ if(['Flush','Tension-style'].includes(next.setting)){next.layout='Solitaire';next.accents='None';}
  if(next.band&&!settingCompatibleBands.includes(next.band)){next.accents='None';next.layout=null;next.setting=null;next.showStone=false;}
  if(next.accents&&!supportedAccents(next.band).includes(next.accents))next.accents='None';
  if(next.accents&&next.accents!=='None'&&accentCompatibleBands.includes(next.band)){next.widthMm=next.band==='Wide'?4.4:['Flat','Soft square'].includes(next.band)?2.3:2.1;next.thicknessMm=1.3;}

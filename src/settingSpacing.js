@@ -3,21 +3,25 @@ import {layoutSideStone,sideStoneRotation} from './layoutStones.js';
 import {ringDimensions} from './sizing.js';
 
 // Bounds of the visible stone and upper holder, in the actual viewer axes.
+const projectedBoundsCache=new WeakMap();
 export function crownBounds(plan,rotation=0,tilt=0){
+ let projections=projectedBoundsCache.get(plan);if(!projections){projections=new Map();projectedBoundsCache.set(plan,projections);}
+ let projected=projections.get(rotation);
+ if(!projected){
  const points=[];
  for(const [x,y] of plan.outline)for(const [scale,height] of [[1,plan.girdle],[.58,plan.girdle+plan.depth*.22]]){
   points.push([x*plan.width/2*scale,-y*plan.length/2*scale,height,0]);
  }
- for(const prong of plan.prongs)for(const [x,y,height] of prong.controls.slice(1)){
-  points.push([x,-y,height,plan.radius+(prong.protective?.13:0)]);
+ for(const prong of plan.prongs){
+  if(prong.pathControls)for(const [x,height,z] of prong.pathControls)points.push([x,z,height,plan.radius*(plan.definition.base??1.45)+(prong.protective?.13:0)]);
+  else for(const [x,y,height] of prong.controls.slice(1))points.push([x,-y,height,plan.radius+(prong.protective?.13:0)]);
  }
- if(plan.setting==='Bezel')for(const [x,y] of plan.outline)points.push([x*plan.width*.5225,-y*plan.length*.5225,plan.girdle+.12,0]);
- const xs=points.flatMap(([x,z,height,pad])=>{
-  const horizontal=x*Math.cos(rotation)+z*Math.sin(rotation);
-  const projected=horizontal*Math.cos(tilt)+height*Math.sin(tilt);
-  return [projected-pad,projected+pad];
- });
- return {min:Math.min(...xs),max:Math.max(...xs)};
+ if(plan.definition.bezel)for(const [x,y] of plan.outline)points.push([x*plan.width*.535,-y*plan.length*.535,plan.girdle+.12,.035]);
+ const c=Math.cos(rotation),s=Math.sin(rotation);projected=points.map(([x,z,height,pad])=>[x*c+z*s,height,pad]);projections.set(rotation,projected);
+ }
+ const c=Math.cos(tilt),s=Math.sin(tilt);let min=Infinity,max=-Infinity;
+ for(const [x,height,pad] of projected){const value=x*c+height*s;min=Math.min(min,value-pad);max=Math.max(max,value+pad);}
+ return {min,max};
 }
 export function sidePlacements(config){
  const r=ringDimensions(config).centerRadiusMm;

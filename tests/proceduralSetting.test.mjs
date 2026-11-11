@@ -14,7 +14,7 @@ test('every database sample has a dimensioned stone and dynamically constructed 
    const parts=assemblyParts({band:'Rounded',widthMm:2.1,thicknessMm:1.3,layout:'Solitaire',accents:'None',stone,setting,showStone:true});
    const holder=parts.find(p=>p.id==='setting');assert.equal(holder.procedural,'setting');assert.equal(holder.path,undefined);
    const plan=holder.plan;assert.ok(plan.bottom>=9.8+.84);assert.ok(plan.root<plan.bottom);
-   assert.equal(parts.at(-1).heightOffset,plan.girdle-12.8);
+   assert.equal(parts.at(-1).procedural,'stone');assert.equal(parts.at(-1).girdle,plan.girdle);
    const group=createSetting(plan),bounds=new THREE.Box3().setFromObject(group);
    assert.ok(!bounds.isEmpty());group.traverse(o=>{if(o.isMesh){assert.ok([...o.geometry.attributes.position.array].every(Number.isFinite));o.geometry.dispose();o.material.dispose();}});
    assert.ok(plan.spokes.every(s=>s[0][2]===plan.stem[1][2]&&s[1][2]===plan.galleryHeight));

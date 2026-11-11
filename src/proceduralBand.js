@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {ringDimensions} from './sizing.js';
+import {usesGrownOpenBand} from './integratedShoulder.js';
 export const bandGap=c=>['Open','Bypass'].includes(c.band)?.30:0;
 export function bandRails(c,angle){
  const r=ringDimensions(c).centerRadiusMm,w=c.widthMm,t=c.thicknessMm,top=Math.max(0,Math.cos(angle))**4;
@@ -33,14 +34,24 @@ export function mergeMetal(group,material){
  const geometry=mergeGeometries(pieces,false);pieces.forEach(g=>g.dispose());meshes.forEach(o=>{o.parent.remove(o);o.geometry.dispose();if(o.material!==material)o.material.dispose();});
  const mesh=new THREE.Mesh(geometry,material);mesh.name='Connected '+group.name+' metal';group.add(mesh);
 }
-export function createBand({config:c,plan,footprint}){
+export function createBand({config:c,plan,footprint,externalHeadConnection=false}){
  const group=new THREE.Group(),material=new THREE.MeshStandardMaterial({name:'Metal'}),gap=bandGap(c),N=256,M=32,r=ringDimensions(c).centerRadiusMm;
  group.name=c.band+' fitted band';const contacts=[];
  const definitions=c.band==='Split shank'?[{start:1.12,span:Math.PI*2-2.24,body:true},{start:-1.3,span:2.6,rail:0},{start:-1.3,span:2.6,rail:1}]:bandRails(c,Math.PI).map((_,rail)=>({start:gap,span:Math.PI*2-gap*2,rail}));
  for(const definition of definitions){
   const vertices=[],indices=[],closed=Math.abs(definition.span-Math.PI*2)<1e-8,rings=closed?N:N+1;
   for(let i=0;i<rings;i++){
-   const a=definition.start+definition.span*i/N,p=definition.body?{center:new THREE.Vector3(r*Math.sin(a),r*Math.cos(a),0),radialHalf:c.thicknessMm/2,axialHalf:c.widthMm/2}:bandRails(c,a)[definition.rail],normal=new THREE.Vector3(Math.sin(a),Math.cos(a),0);
+   const a=definition.start+definition.span*i/N,p=definition.body?{center:new THREE.Vector3(r*Math.sin(a),r*Math.cos(a),0),radialHalf:c.thicknessMm/2,axialHalf:c.widthMm/2}:bandRails(c,a)[definition.rail];let normal=new THREE.Vector3(Math.sin(a),Math.cos(a),0);
+   if(externalHeadConnection&&plan&&usesGrownOpenBand(c)){
+    const signed=Math.atan2(Math.sin(a),Math.cos(a)),sign=Math.sign(signed),span=.40,t=(Math.abs(signed)-gap)/span;
+    if(t<1){
+     const joinAngle=sign*(gap+span),end=bandRails(c,joinAngle)[0],root=new THREE.Vector3(sign*.12,plan.root,0);
+     const tangent=new THREE.Vector3(sign*Math.cos(joinAngle),-Math.sin(Math.abs(joinAngle)),0);
+     const curve=new THREE.CubicBezierCurve3(root,root.clone().add(new THREE.Vector3(sign*1.1,0,0)),end.center.clone().addScaledVector(tangent,-1.2),end.center);
+     const u=Math.max(0,t);p.center.copy(curve.getPoint(u));const direction=curve.getTangent(u);normal.set(-sign*direction.y,sign*direction.x,0).normalize();
+     const ease=THREE.MathUtils.smoothstep(u,0,1);p.radialHalf=THREE.MathUtils.lerp(.32,end.radialHalf,ease);p.axialHalf=THREE.MathUtils.lerp(.38,end.axialHalf,ease);
+    }
+   }
    for(let j=0;j<M;j++){const b=j*Math.PI*2/M;vertices.push(...p.center.clone().addScaledVector(normal,p.radialHalf*Math.cos(b)).add(new THREE.Vector3(0,0,p.axialHalf*Math.sin(b))).toArray());}
   }
   for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M;const next=((i+1)%rings)*M;indices.push(a,b,next+j,b,next+(j+1)%M,next+j);}
@@ -58,7 +69,7 @@ export function createBand({config:c,plan,footprint}){
    contacts.push({label,angle,anchor:anchor.toArray(),target:target.toArray(),radius});
   }
  }
- if(c.setting){
+ if(c.setting&&!externalHeadConnection){
   const target=new THREE.Vector3(0,plan.root,0);
   if(gap){linkFromRails(-gap,target,'Center left shoulder');linkFromRails(gap,target,'Center right shoulder');}
   else linkFromRails(0,target,'Center gallery');
