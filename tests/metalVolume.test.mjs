@@ -30,8 +30,9 @@ test('gold-plated silver uses a silver core, separate gold coating without charg
  config.pricing={...config.pricing,metalPerGram:1,platingMicrons:2.5,platingFee:25};
  assert.equal(restoreDesign(serializeDesign(config)).metal,config.metal);
  const q=priceDesign(config,{volumeMm3:1000,surfaceAreaMm2:1000});
- assert.equal(q.weightGrams,10.36);assert.equal(q.platingVolumeMm3,2.5);
- assert.ok(Math.abs(q.platingWeightGrams-.038475)<1e-8);
+ // Production chart: sterling core midpoint 10.395, 18K yellow gold midpoint 15.4 g/cm³.
+ assert.equal(q.weightGrams,10.395);assert.equal(q.platingVolumeMm3,2.5);
+ assert.ok(Math.abs(q.platingWeightGrams-.0385)<1e-8);
  assert.deepEqual(q.lines.map(l=>l.label),['Metal','Labor','Mold']);
  assert.ok(q.lines[0].amount>0);assert.equal(q.lines[1].amount,200);assert.equal(q.lines[2].amount,200);
 });
@@ -41,7 +42,7 @@ test('alloy choices round-trip and measured weight drives metal pricing',()=>{
   assert.equal(restoreDesign(serializeDesign(config)).metal,metal);
   config.pricing={...config.pricing,metalPerGram:10,castingAllowancePct:20};
   const q=priceDesign(config,{volumeMm3:1000});
-  assert.equal(q.weightGrams,metal==='Platinum'?20.10:10.36);
+  assert.equal(q.weightGrams,metal==='Platinum'?20.8:10.3);
   assert.notEqual(q.lines[0].amount,q.weightGrams*10,'customer-entered rate is ignored');
   const original=pricingPolicy.metalRates[metal];pricingPolicy.metalRates[metal]=10;
   try{assert.ok(Math.abs(priceDesign(config,{volumeMm3:1000}).total-(q.weightGrams*10+400))<1e-8);}finally{pricingPolicy.metalRates[metal]=original;}
