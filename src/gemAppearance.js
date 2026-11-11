@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 import {gemTypes,gemColors} from './gemstones.js';
+import {createDiamondMaterial} from './diamondMaterial.js';
 
-export function createGemMaterial(mesh,choice={type:'Diamond',color:'Colorless'}){
+export function createGemMaterial(mesh,choice={type:'Diamond',color:'Colorless'},environment=null){
  const preset=gemTypes[choice.type],tint=gemColors[choice.color],colored=choice.color!=='Colorless',opaque=choice.color==='Black';
  mesh.geometry.computeBoundingBox();
  const size=mesh.geometry.boundingBox.getSize(new THREE.Vector3()).multiply(mesh.scale);
+ if(environment&&choice.type==='Diamond'&&choice.color==='Colorless'&&Math.max(size.x,size.y,size.z)>=2){
+  const diamond=createDiamondMaterial(mesh,environment);if(diamond)return diamond;
+ }
  return new THREE.MeshPhysicalMaterial({
   name:'Gem',color:tint,metalness:0,roughness:opaque?.10:.005,side:THREE.DoubleSide,
   transmission:opaque?0:colored?.88:.92,ior:preset.ior,dispersion:preset.dispersion,
@@ -50,5 +54,6 @@ export function createJewelryEnvironment(renderer){
  const texture=new THREE.DataTexture(data,width,height,THREE.RGBAFormat,THREE.FloatType);
  texture.mapping=THREE.EquirectangularReflectionMapping;texture.needsUpdate=true;
  const generator=new THREE.PMREMGenerator(renderer),target=generator.fromEquirectangular(texture);
- texture.dispose();generator.dispose();return target;
+ texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.wrapS=THREE.RepeatWrapping;
+ generator.dispose();return {texture:target.texture,diamondTexture:texture,dispose(){texture.dispose();target.dispose();}};
 }
