@@ -15,7 +15,7 @@ export function priceDesign(config,measurement=null){
  const weightGrams=modelVolumeMm3==null||!valid(densityGPerCm3)?null:modelVolumeMm3/1000*densityGPerCm3;
  const castingWeightGrams=weightGrams==null?null:weightGrams;
  const platingVolumeMm3=isPlated(config.metal)&&measurement?.surfaceAreaMm2!=null?measurement.surfaceAreaMm2*p.platingMicrons/1000:0;
- const platingWeightGrams=platingVolumeMm3/1000*15.39;
+ const platingWeightGrams=platingVolumeMm3/1000*alloyDensity({metal:'Yellow gold',karat:18});
  const lines=[];
  const unknownAccentPrice=(config.accents&&config.accents!=='None'&&!isDefaultGem(config,'accent'))||(config.layout&&config.layout!=='Solitaire'&&!isDefaultGem(config,'side'));
  const volumes=measurement?.accentStoneVolumesMm3;
@@ -36,5 +36,5 @@ export function priceDesign(config,measurement=null){
  }
  const complete=lines.length>0&&lines.every(l=>l.amount!==null),subtotal=lines.reduce((sum,l)=>sum+(l.amount??0),0);
  const tax=complete?0:null,total=complete?subtotal:null;
- return {shoulderStones,sideStones,accentStones,accentPriceSource,currency:'USD',metalPerGram:p.metalPerGram,marketPrices,lines,modelVolumeMm3,platingVolumeMm3,platingWeightGrams,densityGPerCm3,weightGrams,castingWeightGrams,subtotal,tax,total,status:complete?'estimate':'quote-required',assumptions:['Generated mesh volumes are summed; overlaps may overestimate fused-CAD weight.','Labor and mold are fixed at USD 200 each. Recorded center prices are assumed USD; accent pricing is a temporary lab-grown diamond estimate. Other fees and tax are excluded.','Precious-metal melt value uses a dated spot snapshot and alloy fineness; base metals, coatings and supplier premiums are excluded.']};
+ return {shoulderStones,sideStones,accentStones,accentPriceSource,currency:'USD',metalPerGram:p.metalPerGram,marketPrices,lines,modelVolumeMm3,platingVolumeMm3,platingWeightGrams,densityGPerCm3,weightGrams,castingWeightGrams,subtotal,tax,total,status:complete?'estimate':'quote-required',assumptions:['Generated mesh volumes are summed; overlaps may overestimate fused-CAD weight.','Labor and mold are fixed at USD 200 each. Recorded center prices are assumed USD; accent pricing is a temporary lab-grown diamond estimate. Other fees and tax are excluded.','Yellow gold uses fixed USD rates per gram: 10K 165, 14K 195, 18K 235. White and rose gold add USD 10 per gram. Platinum and silver use a dated spot snapshot and alloy fineness; base metals, coatings and supplier premiums are excluded.']};
 }
