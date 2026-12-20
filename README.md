@@ -1,6 +1,22 @@
-# Dukaan Ring Builder
+# Dukaan Ring Studio
 
-Standalone React + Vite + Three.js prototype, alongside `site`.
+[Launch the 3D builder](https://alyaadil6775.github.io/ring-builder/) · [Explore 54 reference designs](https://alyaadil6775.github.io/ring-builder/#/references)
+
+Design a ring in the browser with React, Three.js and Blender. Choose a band, metal, stone and setting, then rotate the model to inspect the fit. Save a design locally, share a link or export an image and specifications.
+
+<img src="public/previews/layouts-solitaire.png" width="32%" alt="Solitaire"><img src="public/previews/layouts-three-stone.png" width="32%" alt="Three-stone"><img src="public/previews/layouts-halo.png" width="32%" alt="Halo">
+
+## Try the geometry controls
+
+Choose a three-stone layout and switch the side stones from round to pear. Use the top and side views to see how the holders move as the shape changes.
+
+| Engineering problem | Implementation |
+| --- | --- |
+| Keep adjacent settings clear | [Placement calculations](src/settingSpacing.js) account for stone and holder dimensions. [Regression tests](tests/settingSpacing.test.mjs) cover shape combinations. |
+| Avoid visible seams on curved bands | [Mesh processing](src/bandNormals.js) removes internal caps and recomputes normals while preserving open ends. |
+| Reopen a design across sessions | [Storage](src/designStorage.js) and [export logic](src/designExport.js) keep design choices separate from rendering. |
+
+This prototype illustrates appearance and pricing. Manufacturing tolerances and final quotes require separate verification.
 
 ## Run
 
@@ -29,11 +45,11 @@ Outputs: `public/models` for component GLBs, `blender/projects/ring-library.blen
 
 ## Next milestones
 
-Refine component joins and gemstone geometry; turn the complete-ring variations into interchangeable components with fit rules; add saved configurations and server quotes; integrate the external stone provider and the existing site's cart.
+Refine component joins and gemstone geometry; turn the complete-ring variations into interchangeable components with fit rules; add server quotes; integrate the external stone provider and the existing site's cart.
 
 ## Variation library
 
-Open `/references` in the running app to inspect 54 representative complete rings: 15 setting examples, 17 layouts, 8 accent-setting examples, and 14 band styles. `/` and `/library` show the staged component builder. Each reference has a standalone GLB, editable Blender project, and rendered PNG. This is a base design catalog, not every cross-product of styles or continuous options. Tension-style designs represent appearance only.
+Open `#/references` in the running app to inspect 54 representative complete rings: 15 setting examples, 17 layouts, 8 accent-setting examples, and 14 band styles. `/` and `/library` show the staged component builder. Each reference has a standalone GLB, editable Blender project, and rendered PNG. This is a base design catalog, not every cross-product of styles or continuous options. Tension-style designs represent appearance only.
 
 Accent refinement details and source references are documented in `blender/ACCENT_REFINEMENT.md`. `build_fitted_bands.py` creates 56 matching recessed bands; `check_solid_seats.py` checks metal beneath representative seats. Run `node --test tests/assembly.test.mjs` for assembly and exported-material regression checks.
 
